@@ -27,6 +27,39 @@
         body {
             font-family: 'Prompt', sans-serif;
             background-color: #f4f7fb;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+            -webkit-font-smoothing: auto;
+            text-rendering: optimizeLegibility;
+        }
+        /* Crisp High-Contrast Typography & Tabular Numbers */
+        main .text-\[9px\] { font-size: 0.72rem !important; line-height: 1.1rem !important; }
+        main .text-\[10px\] { font-size: 0.76rem !important; line-height: 1.15rem !important; }
+        main .text-\[11px\] { font-size: 0.8125rem !important; line-height: 1.25rem !important; }
+        main .text-xs { font-size: 0.84rem; line-height: 1.3rem; }
+        main .bg-white .text-slate-400,
+        main .bg-slate-50 .text-slate-400 { color: #475569; }
+        main .bg-white .text-slate-500,
+        main .bg-slate-50 .text-slate-500 { color: #334155; }
+        main .bg-white .text-slate-600,
+        main .bg-slate-50 .text-slate-600 { color: #1e293b; }
+        main [class*="bg-slate-900"] .text-slate-400,
+        main [class*="from-slate-900"] .text-slate-400,
+        main [class*="from-indigo-900"] .text-slate-400,
+        main [class*="bg-slate-800"] .text-slate-400 { color: #cbd5e1; }
+        main [class*="bg-slate-900"] .text-slate-300,
+        main [class*="from-slate-900"] .text-slate-300,
+        main [class*="from-indigo-900"] .text-slate-300 { color: #e2e8f0; }
+        main table thead th { font-size: 0.8125rem; font-weight: 700; }
+        main table thead:not([class*="bg-slate-900"]) th { color: #0f172a; }
+        main table thead[class*="bg-slate-900"] th { color: #ffffff; }
+        main table tbody td { font-size: 0.84rem; color: #0f172a; font-variant-numeric: tabular-nums; }
+        main select,
+        main input[type="text"],
+        main input[type="date"],
+        main input[type="number"] {
+            color: #0f172a;
+            font-weight: 500;
         }
         header {
             transform: translateZ(0);
@@ -42,7 +75,8 @@
         main .relative.h-72,
         main .relative.h-80,
         main .relative.h-96 {
-            contain: strict;
+            contain: layout style;
+            min-width: 0;
         }
         main .overflow-x-auto {
             contain: layout paint style;
@@ -97,7 +131,7 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-900 min-h-screen flex flex-col">
 
     <!-- Print Only Header -->
     <div class="print-header p-6 border-b-2 border-indigo-600 mb-6">
@@ -131,7 +165,7 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live Google Sheets
                         </span>
                     </div>
-                    <p class="text-[11px] text-indigo-200/80">วิเคราะห์ครบทุกมิติ: เวลา (Time) • เครื่องจักร (Machine) • กะ (Shift) • หน่วยงาน (Dept) • บุคลากร • สถานี • คอลัมน์ M • ลูกค้า & Supplier</p>
+                    <p class="text-xs text-indigo-100/95">วิเคราะห์ครบทุกมิติ: เวลา (Time) • เครื่องจักร (Machine) • กะ (Shift) • หน่วยงาน (Dept) • บุคลากร • สถานี • คอลัมน์ M • ลูกค้า & Supplier</p>
                 </div>
             </div>
             <div class="flex items-center gap-2.5 flex-wrap justify-center">
@@ -3233,8 +3267,19 @@
     </main>    <script>
         if (window.Chart) {
             Chart.defaults.animation = false;
-            Chart.defaults.devicePixelRatio = 1;
+            Chart.defaults.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
             Chart.defaults.resizeDelay = 150;
+            Chart.defaults.color = '#1e293b';
+            Chart.defaults.font.family = 'Prompt, sans-serif';
+            Chart.defaults.font.size = 12;
+            Chart.defaults.font.weight = '500';
+            if (Chart.defaults.plugins && Chart.defaults.plugins.legend && Chart.defaults.plugins.legend.labels) {
+                Chart.defaults.plugins.legend.labels.color = '#1e293b';
+            }
+            if (Chart.defaults.plugins && Chart.defaults.plugins.tooltip) {
+                Chart.defaults.plugins.tooltip.titleFont = { family: 'Prompt', size: 13, weight: 'bold' };
+                Chart.defaults.plugins.tooltip.bodyFont = { family: 'Prompt', size: 12 };
+            }
             if (Chart.defaults.transitions && Chart.defaults.transitions.active && Chart.defaults.transitions.active.animation) {
                 Chart.defaults.transitions.active.animation.duration = 0;
             }
@@ -3703,6 +3748,34 @@
             return m;
         }
 
+        function recoverVisibleTabCharts(tab = currentActiveTab) {
+            const tabEl = document.getElementById(`tab-${tab}`);
+            if (!tabEl || tabEl.classList.contains('hidden')) return;
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    if (tabEl.classList.contains('hidden')) return;
+                    const canvases = tabEl.querySelectorAll('canvas');
+                    let needsFullRender = false;
+                    for (let i = 0; i < canvases.length; i++) {
+                        const c = canvases[i];
+                        const ch = window.Chart ? Chart.getChart(c) : null;
+                        if (!ch) {
+                            needsFullRender = true;
+                            continue;
+                        }
+                        const parent = c.parentElement;
+                        if (parent && parent.clientWidth > 0) {
+                            ch.resize();
+                            ch.update('none');
+                        }
+                    }
+                    if (needsFullRender && parsedRowsNCP.length > 0 && !dirtyTabs[tab]) {
+                        renderTabByName(tab);
+                    }
+                });
+            });
+        }
+
         function switchTab(tab) {
             currentActiveTab = tab;
             ['ncp', 'waste', 'additional', 'reject', 'complain', 'summary'].forEach(t => {
@@ -3720,6 +3793,7 @@
             if (dirtyTabs[tab] || tab === 'summary') {
                 renderTabByName(tab);
             }
+            recoverVisibleTabCharts(tab);
         }
 
         // --- Filter Population ---
@@ -6970,8 +7044,8 @@
                             type: 'linear',
                             position: 'left',
                             beginAtZero: true,
-                            title: { display: true, text: 'จำนวนครั้ง (>2 พาเลท)', font: { family: 'Prompt', size: 10 } },
-                            ticks: { precision: 0, font: { family: 'Prompt', size: 10 } },
+                            title: { display: true, text: 'จำนวนครั้ง (>2 พาเลท)', font: { family: 'Prompt', size: 11.5, weight: '500' } },
+                            ticks: { precision: 0, font: { family: 'Prompt', size: 11.5, weight: '500' } },
                             grid: { color: '#f1f5f9' },
                             grace: '15%'
                         },
@@ -6979,8 +7053,8 @@
                             type: 'linear',
                             position: 'right',
                             beginAtZero: true,
-                            title: { display: true, text: 'น้ำหนักของเสีย (kg)', font: { family: 'Prompt', size: 10 } },
-                            ticks: { font: { family: 'Prompt', size: 10 } },
+                            title: { display: true, text: 'น้ำหนักของเสีย (kg)', font: { family: 'Prompt', size: 11.5, weight: '500' } },
+                            ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } },
                             grid: { drawOnChartArea: false },
                             grace: '15%'
                         }
@@ -7052,7 +7126,7 @@
                         }
                     },
                     scales: {
-                        x: { beginAtZero: true, ticks: { font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' }, grace: '18%' },
+                        x: { beginAtZero: true, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '18%' },
                         y: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11, weight: 'bold' } } }
                     }
                 },
@@ -7065,7 +7139,7 @@
                             const val = weights[idx];
                             if (val > 0) {
                                 ctx.fillStyle = '#0f172a';
-                                ctx.font = 'bold 10px Prompt, sans-serif';
+                                ctx.font = '700 11.5px Prompt, sans-serif';
                                 ctx.textAlign = 'left';
                                 ctx.textBaseline = 'middle';
                                 ctx.fillText(val.toLocaleString() + ' kg', element.x + 6, element.y);
@@ -7252,7 +7326,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'center';
                                         ctx.textBaseline = 'bottom';
                                         ctx.fillText(Math.round(value), element.x, element.y - 6);
@@ -7316,7 +7390,7 @@
                         y: { 
                             grid: { display: false }, 
                             ticks: { 
-                                font: { family: 'Prompt', size: 10 },
+                                font: { family: 'Prompt', size: 11.5, weight: '500' },
                                 callback: function(value, index) {
                                     let label = this.getLabelForValue(index);
                                     return label.length > 18 ? label.substring(0, 18) + '...' : label;
@@ -7344,7 +7418,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'left';
                                         ctx.textBaseline = 'middle';
                                         ctx.fillText(Math.round(value).toLocaleString() + ' kg', element.x + 6, element.y);
@@ -7666,9 +7740,9 @@
                         }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 10 } } },
-                        y: { beginAtZero: true, position: 'left', title: { display: true, text: 'น้ำหนัก (kg)', font: { family: 'Prompt', size: 10, weight: 'bold' } }, ticks: { font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' }, grace: '15%' },
-                        y1: { beginAtZero: true, position: 'right', title: { display: true, text: '% ของเสียแผ่น', font: { family: 'Prompt', size: 10, weight: 'bold' } }, ticks: { font: { family: 'Prompt', size: 10 }, callback: v => v + '%' }, grid: { drawOnChartArea: false }, grace: '15%' }
+                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } } },
+                        y: { beginAtZero: true, position: 'left', title: { display: true, text: 'น้ำหนัก (kg)', font: { family: 'Prompt', size: 12, weight: 'bold' } }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '15%' },
+                        y1: { beginAtZero: true, position: 'right', title: { display: true, text: '% ของเสียแผ่น', font: { family: 'Prompt', size: 12, weight: 'bold' } }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' }, callback: v => v + '%' }, grid: { drawOnChartArea: false }, grace: '15%' }
                     },
                     onClick: function(event, elements) {
                         if (elements.length > 0) {
@@ -7691,7 +7765,7 @@
                             const val = dsData[idx];
                             if (val > 0) {
                                 ctx.fillStyle = '#9f1239';
-                                ctx.font = 'bold 9.5px Prompt, sans-serif';
+                                ctx.font = '700 11.5px Prompt, sans-serif';
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'bottom';
                                 ctx.fillText((val >= 1000 ? (val / 1000).toFixed(1) + 'k' : Math.round(val)), element.x, element.y - 4);
@@ -7804,7 +7878,7 @@
                         x: {
                             grid: { display: false },
                             ticks: {
-                                font: { family: 'Prompt', size: 9.5 },
+                                font: { family: 'Prompt', size: 11, weight: '500' },
                                 maxRotation: 35,
                                 callback: function(val, idx) {
                                     const lbl = this.getLabelForValue(idx) || '';
@@ -7812,8 +7886,8 @@
                                 }
                             }
                         },
-                        y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' }, grace: '12%' },
-                        y1: { min: 0, max: 100, position: 'right', ticks: { stepSize: 20, font: { family: 'Prompt', size: 10 }, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
+                        y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '12%' },
+                        y1: { min: 0, max: 100, position: 'right', ticks: { stepSize: 20, font: { family: 'Prompt', size: 11.5, weight: '500' }, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
                     },
                     onClick: function(event, elements) {
                         if (elements.length > 0) {
@@ -7840,7 +7914,7 @@
                             ctx.lineTo(chartArea.right, y80);
                             ctx.stroke();
                             ctx.fillStyle = '#b91c1c';
-                            ctx.font = 'bold 9.5px Prompt, sans-serif';
+                            ctx.font = '700 11.5px Prompt, sans-serif';
                             ctx.textAlign = 'right';
                             ctx.textBaseline = 'bottom';
                             ctx.fillText('เส้น 80% Pareto', chartArea.right - 4, y80 - 3);
@@ -8026,7 +8100,7 @@
                 if (endDate && r.wasteDate > endDate) return false;
                 if (!matchesMultiSelect('waste-machine', r.wasteMachine)) return false;
                 if (!matchesMultiSelect('waste-shift', r.wasteShift)) return false;
-                if (!matchesMultiSelect('waste-station-filter', (r.wasteStation || '').trim())) return false;
+                if (!matchesMultiSelect('waste-station-filter', r.wasteStation)) return false;
                 return true;
             });
 
@@ -8375,8 +8449,8 @@
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.92)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 11 }
                     },
                     scales: {
-                        x: { stacked: true, beginAtZero: true, ticks: { font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' }, grace: '18%' },
-                        y: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Prompt', size: 10, weight: 'bold' } } }
+                        x: { stacked: true, beginAtZero: true, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '18%' },
+                        y: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Prompt', size: 12, weight: 'bold' } } }
                     }
                 },
                 plugins: [{
@@ -8391,7 +8465,7 @@
                             const rightElem = (!meta1.hidden && dataB[i] > 0) ? meta1.data[i] : meta0.data[i];
                             if (!rightElem) continue;
                             ctx.fillStyle = '#334155';
-                            ctx.font = 'bold 10px Prompt, sans-serif';
+                            ctx.font = '700 11.5px Prompt, sans-serif';
                             ctx.textAlign = 'left';
                             ctx.textBaseline = 'middle';
                             ctx.fillText(tot.toLocaleString() + ' kg', rightElem.x + 6, rightElem.y);
@@ -8514,7 +8588,7 @@
                                 ctx.stroke();
                                 ctx.setLineDash([]);
                                 ctx.fillStyle = '#dc2626';
-                                ctx.font = 'bold 10px Prompt, sans-serif';
+                                ctx.font = '700 11.5px Prompt, sans-serif';
                                 ctx.textAlign = 'right';
                                 ctx.textBaseline = 'bottom';
                                 ctx.fillText('เป้าหมาย ≤ 2.00%', chartArea.right - 6, yTarget - 3);
@@ -8529,7 +8603,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null) {
                                         ctx.fillStyle = value > 2.0 ? '#dc2626' : '#475569';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'center';
                                         ctx.textBaseline = 'bottom';
                                         ctx.fillText(value + '%', element.x, element.y - 6);
@@ -9095,21 +9169,21 @@
                         }
                     },
                     scales: {
-                        x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Prompt', size: 10 } } },
+                        x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } } },
                         y: {
                             stacked: true,
                             beginAtZero: true,
                             position: 'left',
-                            title: { display: true, text: 'จำนวนครั้ง (ครั้ง)', font: { family: 'Prompt', size: 10, weight: 'bold' }, color: '#475569' },
-                            ticks: { precision: 0, font: { family: 'Prompt', size: 10 } },
+                            title: { display: true, text: 'จำนวนครั้ง (ครั้ง)', font: { family: 'Prompt', size: 12, weight: 'bold' }, color: '#475569' },
+                            ticks: { precision: 0, font: { family: 'Prompt', size: 11.5, weight: '500' } },
                             grid: { color: '#f1f5f9' },
                             grace: '18%'
                         },
                         y1: {
                             beginAtZero: true,
                             position: 'right',
-                            title: { display: true, text: 'เวลาสูญเสีย (นาที)', font: { family: 'Prompt', size: 10, weight: 'bold' }, color: '#d97706' },
-                            ticks: { precision: 0, font: { family: 'Prompt', size: 10 }, color: '#d97706' },
+                            title: { display: true, text: 'เวลาสูญเสีย (นาที)', font: { family: 'Prompt', size: 12, weight: 'bold' }, color: '#d97706' },
+                            ticks: { precision: 0, font: { family: 'Prompt', size: 11.5, weight: '500' }, color: '#d97706' },
                             grid: { drawOnChartArea: false },
                             grace: '20%'
                         }
@@ -9136,7 +9210,7 @@
                             let topElem = (!meta1.hidden && meta1.data[i] && nonStopCounts[i] > 0) ? meta1.data[i] : meta0.data[i];
                             if (!topElem) continue;
                             ctx.fillStyle = '#1e293b';
-                            ctx.font = 'bold 10px Prompt, sans-serif';
+                            ctx.font = '700 11.5px Prompt, sans-serif';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'bottom';
                             ctx.fillText(Math.round(tot), topElem.x, topElem.y - 5);
@@ -9309,7 +9383,7 @@
                             }
                             if (!topElem) continue;
                             ctx.fillStyle = '#1e293b';
-                            ctx.font = 'bold 11px Prompt, sans-serif';
+                            ctx.font = '700 12px Prompt, sans-serif';
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'bottom';
                             ctx.fillText(`${Math.round(val)} ครั้ง`, topElem.x, topElem.y - 5);
@@ -9379,7 +9453,7 @@
                         legend: {
                             display: true,
                             position: 'top',
-                            labels: { boxWidth: 10, font: { family: 'Prompt', size: 10 } }
+                            labels: { boxWidth: 10, font: { family: 'Prompt', size: 11.5, weight: '500' } }
                         },
                         tooltip: {
                             backgroundColor: 'rgba(15, 23, 42, 0.92)',
@@ -9398,12 +9472,12 @@
                         }
                     },
                     scales: {
-                        x: { stacked: true, beginAtZero: true, ticks: { font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' }, grace: '22%' },
+                        x: { stacked: true, beginAtZero: true, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '22%' },
                         y: {
                             stacked: true,
                             grid: { display: false },
                             ticks: {
-                                font: { family: 'Prompt', size: 10 },
+                                font: { family: 'Prompt', size: 11.5, weight: '500' },
                                 callback: function(value, index) {
                                     let label = this.getLabelForValue(index);
                                     return label.length > 20 ? label.substring(0, 20) + '...' : label;
@@ -9431,7 +9505,7 @@
                             const rightElem = (!meta1.hidden && nonStopCounts[i] > 0) ? meta1.data[i] : meta0.data[i];
                             if (!rightElem) continue;
                             ctx.fillStyle = '#1e293b';
-                            ctx.font = 'bold 10px Prompt, sans-serif';
+                            ctx.font = '700 11.5px Prompt, sans-serif';
                             ctx.textAlign = 'left';
                             ctx.textBaseline = 'middle';
                             ctx.fillText(`${Math.round(tot)} ครั้ง`, rightElem.x + 6, rightElem.y);
@@ -9517,7 +9591,7 @@
                     maintainAspectRatio: false,
                     cutout: '58%',
                     plugins: {
-                        legend: { position: 'right', labels: { boxWidth: 10, font: { family: 'Prompt', size: 10 } } },
+                        legend: { position: 'right', labels: { boxWidth: 10, font: { family: 'Prompt', size: 11.5, weight: '500' } } },
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.92)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 12 }
                     },
                     onClick: function(event, elements) {
@@ -9589,7 +9663,7 @@
                         legend: {
                             display: true,
                             position: 'top',
-                            labels: { boxWidth: 10, font: { family: 'Prompt', size: 10 } }
+                            labels: { boxWidth: 10, font: { family: 'Prompt', size: 11.5, weight: '500' } }
                         },
                         tooltip: {
                             backgroundColor: 'rgba(15, 23, 42, 0.92)',
@@ -9606,8 +9680,8 @@
                         }
                     },
                     scales: {
-                        x: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' }, grace: '22%' },
-                        y: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Prompt', size: 10, weight: 'bold' } } }
+                        x: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '22%' },
+                        y: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Prompt', size: 12, weight: 'bold' } } }
                     },
                     onClick: function(event, elements) {
                         if (elements.length > 0) {
@@ -9629,7 +9703,7 @@
                             const rightElem = (!meta1.hidden && nonStopCounts[i] > 0) ? meta1.data[i] : meta0.data[i];
                             if (!rightElem) continue;
                             ctx.fillStyle = '#1e293b';
-                            ctx.font = 'bold 10px Prompt, sans-serif';
+                            ctx.font = '700 11.5px Prompt, sans-serif';
                             ctx.textAlign = 'left';
                             ctx.textBaseline = 'middle';
                             ctx.fillText(`${Math.round(tot)} ครั้ง`, rightElem.x + 6, rightElem.y);
@@ -10195,7 +10269,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'center';
                                         ctx.textBaseline = 'bottom';
                                         ctx.fillText(Math.round(value), element.x, element.y - 6);
@@ -10257,7 +10331,7 @@
                         y: { 
                             grid: { display: false }, 
                             ticks: { 
-                                font: { family: 'Prompt', size: 10 },
+                                font: { family: 'Prompt', size: 11.5, weight: '500' },
                                 callback: function(value, index) {
                                     let label = this.getLabelForValue(index);
                                     return label.length > 18 ? label.substring(0, 18) + '...' : label;
@@ -10285,7 +10359,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'left';
                                         ctx.textBaseline = 'middle';
                                         ctx.fillText(Math.round(value), element.x + 6, element.y);
@@ -10339,7 +10413,7 @@
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 12 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 10 } } },
+                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } } },
                         y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt' } }, grid: { color: '#f1f5f9' }, grace: '15%' }
                     },
                     onClick: function(event, elements) {
@@ -10362,7 +10436,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'center';
                                         ctx.textBaseline = 'bottom';
                                         ctx.fillText(Math.round(value), element.x, element.y - 6);
@@ -10551,11 +10625,11 @@
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.92)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 11 }
                     },
                     scales: {
-                        x: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' }, grace: '18%' },
+                        x: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '18%' },
                         y: {
                             grid: { display: false },
                             ticks: {
-                                font: { family: 'Prompt', size: 10, weight: 'bold' },
+                                font: { family: 'Prompt', size: 12, weight: 'bold' },
                                 callback: function(val, idx) {
                                     let lbl = this.getLabelForValue(idx);
                                     return lbl.length > 22 ? lbl.substring(0, 22) + '...' : lbl;
@@ -10583,7 +10657,7 @@
                             const val = counts[idx];
                             if (val > 0) {
                                 ctx.fillStyle = '#0f172a';
-                                ctx.font = 'bold 10px Prompt, sans-serif';
+                                ctx.font = '700 11.5px Prompt, sans-serif';
                                 ctx.textAlign = 'left';
                                 ctx.textBaseline = 'middle';
                                 ctx.fillText(val.toLocaleString() + ' เคส', element.x + 6, element.y);
@@ -10993,7 +11067,7 @@
                         }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 10 } } },
+                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } } },
                         y: {
                             beginAtZero: true,
                             suggestedMax: suggestedYMax,
@@ -11035,7 +11109,7 @@
                                 ctx.setLineDash([]);
 
                                 const tagText = `เป้าหมาย ≤ ${targetPct.toFixed(2)}%`;
-                                ctx.font = 'bold 10px Prompt, sans-serif';
+                                ctx.font = '700 11.5px Prompt, sans-serif';
                                 const textW = ctx.measureText(tagText).width;
                                 const padX = 6;
                                 const boxW = textW + padX * 2;
@@ -11066,7 +11140,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = value > targetPct ? '#dc2626' : '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'center';
                                         ctx.textBaseline = 'bottom';
                                         ctx.fillText(Number(value).toFixed(2) + '%', element.x, element.y - 6);
@@ -11215,12 +11289,12 @@
                             }
                         },
                         scales: {
-                            x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 9 } } },
+                            x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11, weight: '500' } } },
                             y: {
                                 beginAtZero: true,
                                 suggestedMax: suggestedMachYMax,
                                 ticks: {
-                                    font: { family: 'Prompt', size: 10 },
+                                    font: { family: 'Prompt', size: 11.5, weight: '500' },
                                     callback: function(val) { return Number(val).toFixed(2) + '%'; }
                                 },
                                 grid: { color: '#e2e8f0' },
@@ -11262,7 +11336,7 @@
                                     ctx.setLineDash([]);
 
                                     const tagText = `เป้า ≤ ${targetPct.toFixed(2)}%`;
-                                    ctx.font = 'bold 9px Prompt, sans-serif';
+                                    ctx.font = '700 11px Prompt, sans-serif';
                                     const textW = ctx.measureText(tagText).width;
                                     const padX = 5;
                                     const boxW = textW + padX * 2;
@@ -11294,7 +11368,7 @@
                                         const value = dataset.data[index];
                                         if (value !== undefined && value !== null && value > 0) {
                                             ctx.fillStyle = value > targetPct ? '#dc2626' : cfg.textColor;
-                                            ctx.font = 'bold 9.5px Prompt, sans-serif';
+                                            ctx.font = '700 11.5px Prompt, sans-serif';
                                             ctx.textAlign = 'center';
                                             ctx.textBaseline = 'bottom';
                                             ctx.fillText(Number(value).toFixed(2) + '%', element.x, element.y - 4);
@@ -11421,14 +11495,14 @@
                         scales: {
                             x: {
                                 beginAtZero: true,
-                                ticks: { precision: 0, font: { family: 'Prompt', size: 10 } },
+                                ticks: { precision: 0, font: { family: 'Prompt', size: 11.5, weight: '500' } },
                                 grid: { color: '#e2e8f0' },
                                 grace: '18%'
                             },
                             y: {
                                 grid: { display: false },
                                 ticks: {
-                                    font: { family: 'Prompt', size: 10 },
+                                    font: { family: 'Prompt', size: 11.5, weight: '500' },
                                     callback: function(value, index) {
                                         let label = this.getLabelForValue(index);
                                         return label.length > 18 ? label.substring(0, 18) + '...' : label;
@@ -11459,7 +11533,7 @@
                                         const value = dataset.data[index];
                                         if (value !== undefined && value !== null && value > 0) {
                                             ctx.fillStyle = cfg.textColor;
-                                            ctx.font = 'bold 10px Prompt, sans-serif';
+                                            ctx.font = '700 11.5px Prompt, sans-serif';
                                             ctx.textAlign = 'left';
                                             ctx.textBaseline = 'middle';
                                             ctx.fillText(Math.round(value), element.x + 5, element.y);
@@ -11629,7 +11703,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'center';
                                         ctx.textBaseline = 'bottom';
                                         ctx.fillText(Math.round(value), element.x, element.y - 6);
@@ -11691,7 +11765,7 @@
                         y: {
                             grid: { display: false },
                             ticks: {
-                                font: { family: 'Prompt', size: 10 },
+                                font: { family: 'Prompt', size: 11.5, weight: '500' },
                                 callback: function(value, index) {
                                     let label = this.getLabelForValue(index);
                                     return label.length > 18 ? label.substring(0, 18) + '...' : label;
@@ -11719,7 +11793,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'left';
                                         ctx.textBaseline = 'middle';
                                         ctx.fillText(Math.round(value), element.x + 6, element.y);
@@ -11773,7 +11847,7 @@
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 12 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 10 } } },
+                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } } },
                         y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt' } }, grid: { color: '#f1f5f9' }, grace: '15%' }
                     },
                     onClick: function(event, elements) {
@@ -11796,7 +11870,7 @@
                                     const value = dataset.data[index];
                                     if (value !== undefined && value !== null && value > 0) {
                                         ctx.fillStyle = '#334155';
-                                        ctx.font = 'bold 10px Prompt, sans-serif';
+                                        ctx.font = '700 11.5px Prompt, sans-serif';
                                         ctx.textAlign = 'center';
                                         ctx.textBaseline = 'bottom';
                                         ctx.fillText(Math.round(value), element.x, element.y - 6);
@@ -12350,14 +12424,14 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Prompt', size: 10 } } }
+                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Prompt', size: 11.5, weight: '500' } } }
                         },
                         scales: {
                             r: {
                                 min: 0,
                                 max: 100,
-                                ticks: { stepSize: 20, font: { family: 'Prompt', size: 9 }, backdropColor: 'transparent' },
-                                pointLabels: { font: { family: 'Prompt', size: 10, weight: 'bold' }, color: '#334155' },
+                                ticks: { stepSize: 20, font: { family: 'Prompt', size: 11, weight: '500' }, backdropColor: 'transparent' },
+                                pointLabels: { font: { family: 'Prompt', size: 12, weight: 'bold' }, color: '#334155' },
                                 grid: { color: '#e2e8f0' }
                             }
                         }
@@ -12723,7 +12797,7 @@
                             x: {
                                 grid: { display: false },
                                 ticks: {
-                                    font: { family: 'Prompt', size: 9.5 },
+                                    font: { family: 'Prompt', size: 11, weight: '500' },
                                     maxRotation: 35,
                                     callback: function(val, idx) {
                                         const lbl = this.getLabelForValue(idx) || '';
@@ -12731,8 +12805,8 @@
                                     }
                                 }
                             },
-                            y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Prompt', size: 10 } }, grid: { color: '#f1f5f9' }, grace: '12%' },
-                            y1: { min: 0, max: 100, position: 'right', ticks: { stepSize: 20, font: { family: 'Prompt', size: 10 }, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
+                            y: { beginAtZero: true, position: 'left', ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '12%' },
+                            y1: { min: 0, max: 100, position: 'right', ticks: { stepSize: 20, font: { family: 'Prompt', size: 11.5, weight: '500' }, callback: v => v + '%' }, grid: { drawOnChartArea: false } }
                         },
                         onClick: function(event, elements) {
                             if (elements.length > 0) {
@@ -12757,7 +12831,7 @@
                                 ctx.lineTo(chartArea.right, y80);
                                 ctx.stroke();
                                 ctx.fillStyle = '#b91c1c';
-                                ctx.font = 'bold 9.5px Prompt, sans-serif';
+                                ctx.font = '700 11.5px Prompt, sans-serif';
                                 ctx.textAlign = 'right';
                                 ctx.textBaseline = 'bottom';
                                 ctx.fillText('เส้น 80% Vital Few', chartArea.right - 4, y80 - 3);
@@ -13096,7 +13170,7 @@
                     svgParts.push(`
                         <line x1="${twigStartX}" y1="${by}" x2="${bx}" y2="${by}" stroke="${cat.color}" stroke-width="1.6" stroke-opacity="0.7" />
                         <circle cx="${bx}" cy="${by}" r="3" fill="${cat.color}" />
-                        <text x="${bx - 8}" y="${by - 5}" text-anchor="end" fill="#334155" font-size="10.5" font-weight="500" font-family="Prompt, sans-serif">${escapeSvgText(truncateFishboneLabel(bText, 27))}</text>
+                        <text x="${bx - 8}" y="${by - 5}" text-anchor="end" fill="#0f172a" font-size="11.5" font-weight="600" font-family="Prompt, sans-serif">${escapeSvgText(truncateFishboneLabel(bText, 27))}</text>
                     `);
                 });
             });
@@ -13120,7 +13194,7 @@
                     svgParts.push(`
                         <line x1="${twigStartX}" y1="${by}" x2="${bx}" y2="${by}" stroke="${cat.color}" stroke-width="1.6" stroke-opacity="0.7" />
                         <circle cx="${bx}" cy="${by}" r="3" fill="${cat.color}" />
-                        <text x="${bx - 8}" y="${by - 5}" text-anchor="end" fill="#334155" font-size="10.5" font-weight="500" font-family="Prompt, sans-serif">${escapeSvgText(truncateFishboneLabel(bText, 30))}</text>
+                        <text x="${bx - 8}" y="${by - 5}" text-anchor="end" fill="#0f172a" font-size="11.5" font-weight="600" font-family="Prompt, sans-serif">${escapeSvgText(truncateFishboneLabel(bText, 30))}</text>
                     `);
                 });
             });
@@ -14474,14 +14548,25 @@ ${dataContext}
             });
         });
 
-        // Auto-sync when user switches back to the Dashboard tab after editing Google Sheets
+        // Auto-sync when user switches back to the Dashboard tab & recover any GPU-evicted Chart.js canvases
         document.addEventListener('visibilitychange', function() {
-            if (document.visibilityState === 'visible' && !isLiveSyncInProgress && !window.__pqcIsScrolling) {
-                if (Date.now() - lastLiveSyncTimestamp > 120000) {
+            if (document.visibilityState === 'visible') {
+                recoverVisibleTabCharts(currentActiveTab);
+                if (!isLiveSyncInProgress && !window.__pqcIsScrolling && (Date.now() - lastLiveSyncTimestamp > 120000)) {
                     syncLiveFromGoogleGviz(true);
                 }
             }
         });
+
+        window.addEventListener('afterprint', () => recoverVisibleTabCharts(currentActiveTab));
+
+        (function initChartResizeRecovery() {
+            let resizeTimer = null;
+            window.addEventListener('resize', function() {
+                if (resizeTimer) clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => recoverVisibleTabCharts(currentActiveTab), 180);
+            }, { passive: true });
+        })();
 
         // Periodic background live sync every 10 minutes
         setInterval(function() {
