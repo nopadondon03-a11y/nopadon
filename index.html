@@ -10,7 +10,14 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script defer src="pqc_data_cache.js?v=20261127_live"></script>
+    <script>
+        (function() {
+            var s = document.createElement('script');
+            s.defer = true;
+            s.src = 'pqc_data_cache.js?_t=' + Date.now();
+            document.head.appendChild(s);
+        })();
+    </script>
     <script>
         tailwind.config = { 
             theme: { 
@@ -423,11 +430,11 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">จากวันที่</label>
-                        <input type="date" id="ncp-start-date" onchange="filterNCPData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="ncp-start-date" onchange="onManualDateRangeChange('ncp')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">ถึงวันที่</label>
-                        <input type="date" id="ncp-end-date" onchange="filterNCPData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="ncp-end-date" onchange="onManualDateRangeChange('ncp')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">เครื่องจักร</label>
@@ -962,11 +969,11 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">จากวันที่</label>
-                        <input type="date" id="waste-start-date" onchange="filterWasteData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="waste-start-date" onchange="onManualDateRangeChange('waste')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">ถึงวันที่</label>
-                        <input type="date" id="waste-end-date" onchange="filterWasteData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="waste-end-date" onchange="onManualDateRangeChange('waste')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">เครื่องจักร</label>
@@ -1225,11 +1232,11 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">จากวันที่</label>
-                        <input type="date" id="add-start-date" onchange="filterAdditionalData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="add-start-date" onchange="onManualDateRangeChange('add')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">ถึงวันที่</label>
-                        <input type="date" id="add-end-date" onchange="filterAdditionalData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="add-end-date" onchange="onManualDateRangeChange('add')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">หน่วยงาน (QC / RM)</label>
@@ -1626,11 +1633,11 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">จากวันที่</label>
-                        <input type="date" id="reject-start-date" onchange="filterRejectData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="reject-start-date" onchange="onManualDateRangeChange('reject')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">ถึงวันที่</label>
-                        <input type="date" id="reject-end-date" onchange="filterRejectData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="reject-end-date" onchange="onManualDateRangeChange('reject')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">เครื่องจักร</label>
@@ -2156,11 +2163,11 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">จากวันที่</label>
-                        <input type="date" id="complain-start-date" onchange="filterComplainData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="complain-start-date" onchange="onManualDateRangeChange('complain')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">ถึงวันที่</label>
-                        <input type="date" id="complain-end-date" onchange="filterComplainData()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <input type="date" id="complain-end-date" onchange="onManualDateRangeChange('complain')" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">เครื่องจักร</label>
@@ -3723,6 +3730,35 @@
             return dateStr;
         }
 
+        function getTimeAxisTicksConfig(labelCount, compact = false) {
+            const count = Math.max(0, Number(labelCount) || 0);
+            const showAll = count <= 45;
+            let rot = 0;
+            let maxRot = 45;
+            let fontSize = compact ? 10.5 : 11.5;
+            if (count > 31) {
+                rot = 70;
+                maxRot = 90;
+                fontSize = compact ? 9 : 10;
+            } else if (count > 18) {
+                rot = 60;
+                maxRot = 65;
+                fontSize = compact ? 9.5 : 10.5;
+            } else if (count > 10) {
+                rot = 45;
+                maxRot = 50;
+                fontSize = compact ? 10 : 11;
+            }
+            return {
+                autoSkip: !showAll,
+                maxRotation: maxRot,
+                minRotation: rot,
+                padding: 4,
+                color: '#1e293b',
+                font: { family: 'Prompt', size: fontSize, weight: '500' }
+            };
+        }
+
         function isStoppageRecord(stopVal) {
             if (!stopVal) return false;
             let s = String(stopVal).trim().toLowerCase();
@@ -4787,6 +4823,15 @@
             filterNCPData();
         }
 
+        function onManualDateRangeChange(tabPrefix) {
+            setMultiSelectValues(`${tabPrefix}-month-filter`, []);
+            if (tabPrefix === 'ncp') filterNCPData();
+            else if (tabPrefix === 'waste') filterWasteData();
+            else if (tabPrefix === 'add') filterAdditionalData();
+            else if (tabPrefix === 'reject') filterRejectData();
+            else if (tabPrefix === 'complain') filterComplainData();
+        }
+
         function resetNCPFilters(renderUI = true) {
             setMultiSelectValues('ncp-month-filter', []);
             document.getElementById('ncp-start-date').value = '';
@@ -5801,6 +5846,7 @@
                 const m = cell.v.match(/Date\((\d+),(\d+),(\d+)/);
                 if (m) {
                     const y = fixYearTypoJs(parseInt(m[1], 10));
+                    if (isNaN(y) || y < 2000 || y > 2100) return '';
                     const mo = parseInt(m[2], 10) + 1;
                     const d = parseInt(m[3], 10);
                     return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -6027,7 +6073,7 @@
                     baseCachedNcpRows = parsedRowsNCP.slice();
                 }
                 const ncpOffset = Math.max(0, baseCachedNcpRows.length - 3000);
-                const ncpQuery = `SELECT B, C, E, F, G, I, J, K, L, P, U, Y, AA, AB, AC, AD, AE, AG, AI, AK, AM OFFSET ${ncpOffset}`;
+                const ncpQuery = `SELECT B, C, E, F, G, I, J, K, L, P, U, Y, AA, AB, AC, AD, AE, AG, AI, AK, AM WHERE B IS NOT NULL OR C IS NOT NULL OR G IS NOT NULL OR P > 0 OR Y > 0 OFFSET ${ncpOffset}`;
                 const ncpTable = await fetchGvizTableJsonp(ncpUrl, '0', ncpQuery, 'ncp_delta');
                 let ncpUpdated = false;
 
@@ -6059,16 +6105,20 @@
                             dateStr = `${yCol}-${String(mCol).padStart(2, '0')}-${String(dCol).padStart(2, '0')}`;
                         }
                         if (!dateStr) {
+                            let pdrM = inferYearMonthFromPdrJs(pdr)[1];
+                            let rawSF = gvizCellDateOrText(c[6]) || gvizCellDateOrText(c[7]);
+                            if (rawSF) {
+                                dateStr = (rawSF.length === 10 && rawSF[4] === '-') ? rawSF : normalizeDateSmartJs(rawSF, false, pdrM);
+                            }
+                        }
+                        if (!dateStr) {
                             let rawAB = gvizCellDateOrText(c[13]);
                             if (rawAB) {
                                 dateStr = (rawAB.length === 10 && rawAB[4] === '-') ? rawAB : normalizeDateSmartJs(rawAB, true, inferYearMonthFromPdrJs(pdr)[1]);
                             }
                         }
-                        if (!dateStr) {
-                            let rawSF = gvizCellDateOrText(c[6]) || gvizCellDateOrText(c[7]);
-                            if (rawSF) {
-                                dateStr = (rawSF.length === 10 && rawSF[4] === '-') ? rawSF : normalizeDateSmartJs(rawSF, false);
-                            }
+                        if (dateStr && (parseInt(dateStr.substring(0, 4), 10) < 2000 || parseInt(dateStr.substring(0, 4), 10) > 2100)) {
+                            dateStr = '';
                         }
                         if (!dateStr && lastValidDate) {
                             dateStr = lastValidDate;
@@ -6123,7 +6173,7 @@
                 if (dataChanged || !isBackground) {
                     tryPhpLiveSync(true, true);
                 }
-                return wave1Updated || ncpUpdated;
+                return isBackground ? (wave1Updated || ncpUpdated) : (wave1Updated && ncpUpdated);
             } catch (err) {
                 console.warn('Gviz JSONP live sync error:', err);
                 setSyncButtonLoadingState(false, 'ซิงก์ข้อมูลล่าสุด');
@@ -6134,8 +6184,15 @@
 
         async function tryPhpLiveSync(isBackground = false, silentCacheUpdateOnly = false) {
             if (!silentCacheUpdateOnly) {
-                setSyncButtonLoadingState(true, isBackground ? 'กำลังเช็คข้อมูลใหม่...' : 'กำลังซิงก์...');
+                setSyncButtonLoadingState(true, isBackground ? 'กำลังเช็คข้อมูลใหม่...' : 'กำลังดึงข้อมูลครบทุกชีต...');
             }
+            const getMemSig = () => [
+                parsedRowsNCP.length, parsedRowsNCP.length ? `${parsedRowsNCP[parsedRowsNCP.length - 1].ncpDate}_${parsedRowsNCP[parsedRowsNCP.length - 1].ncpWeightY}` : '',
+                parsedRowsWaste.length, parsedRowsWaste.length ? `${parsedRowsWaste[parsedRowsWaste.length - 1].wasteDate}_${parsedRowsWaste[parsedRowsWaste.length - 1].weightE}` : '',
+                parsedRowsAdditional.length, parsedRowsReject.length, parsedRowsComplain.length, parsedRowsOrder.length
+            ].join('|');
+            const prevSig = getMemSig();
+
             const params = new URLSearchParams({
                 ncpUrl,
                 wasteUrl,
@@ -6153,16 +6210,19 @@
                 try {
                     const res = await fetch(endpoint, { cache: 'no-store' });
                     if (res.ok) {
-                        if (silentCacheUpdateOnly) {
-                            return true;
-                        }
                         const livePayload = await res.json();
+                        const warnings = Array.isArray(livePayload && livePayload.syncWarnings) ? livePayload.syncWarnings : [];
                         if (hydrateFromCachedPayload(livePayload)) {
+                            const newSig = getMemSig();
+                            const changed = newSig !== prevSig;
                             baseCachedNcpRows = parsedRowsNCP.slice();
                             lastLiveSyncTimestamp = Date.now();
-                            refreshAllDashboardViews();
+                            if (!silentCacheUpdateOnly || changed) {
+                                refreshAllDashboardViews();
+                                const warnSuffix = warnings.length > 0 ? ` ⚠️ บางชีตโหลดไม่สำเร็จ (${warnings.join(', ')})` : '';
+                                showToast(`ซิงก์ข้อมูลครบทุกแถวสำเร็จ (NCP ${parsedRowsNCP.length.toLocaleString()} | Waste ${parsedRowsWaste.length.toLocaleString()} | ม้วน ${parsedRowsAdditional.length.toLocaleString()} | Reject ${parsedRowsReject.length.toLocaleString()} | Complain ${parsedRowsComplain.length.toLocaleString()})${warnSuffix}`, warnings.length > 0 ? '⚠️' : '🔄');
+                            }
                             if (!silentCacheUpdateOnly) {
-                                showToast(`ซิงก์ข้อมูลล่าสุดจาก Google Sheets สำเร็จ (NCP ${parsedRowsNCP.length.toLocaleString()} | Waste ${parsedRowsWaste.length.toLocaleString()} | ม้วน ${parsedRowsAdditional.length.toLocaleString()} | Reject ${parsedRowsReject.length.toLocaleString()} | Complain ${parsedRowsComplain.length.toLocaleString()})`, '🔄');
                                 setSyncButtonLoadingState(false, 'ซิงก์ข้อมูลล่าสุด');
                             }
                             return true;
@@ -6195,7 +6255,7 @@
                 }
             };
 
-            // 1. Instant hydration from local pre-built cache AND deferred non-blocking Google Sheets JSONP live sync
+            // 1. Instant hydration from local pre-built cache AND deferred non-blocking full live sync
             if (!forceLive && window.PQC_CACHED_DATA) {
                 setTimeout(() => {
                     if (hydrateFromCachedPayload(window.PQC_CACHED_DATA)) {
@@ -6206,29 +6266,39 @@
                         showToast(`โหลดข้อมูลพร้อมใช้งาน (${parsedRowsNCP.length.toLocaleString()} รายการ)`, '✅');
                         // Defer background live sync so user initial interaction/scrolling is uninterrupted
                         const scheduleStartupSync = (delayMs) => {
-                            setTimeout(() => {
+                            setTimeout(async () => {
                                 if (window.__pqcIsScrolling) {
                                     scheduleStartupSync(5000);
+                                } else if (window.location.protocol.startsWith('http')) {
+                                    const ok = await tryPhpLiveSync(true, true);
+                                    if (!ok) syncLiveFromGoogleGviz(true);
                                 } else {
                                     syncLiveFromGoogleGviz(true);
                                 }
                             }, delayMs);
                         };
-                        scheduleStartupSync(20000);
+                        scheduleStartupSync(4000);
                     }
                 }, 30);
                 return;
             }
 
-            // 2. Manual "ซิงก์ข้อมูลล่าสุด" button (forceLive = true): run fast direct Google Sheets JSONP sync first
+            // 2. Manual "ซิงก์ข้อมูลล่าสุด" button (forceLive = true): prefer full PHP CSV sync when on http(s)
             hideOverlay();
-            if (await syncLiveFromGoogleGviz(false)) {
-                return;
-            }
-
-            // 3. Fallback to sync_sheets.php if direct JSONP was unreachable
-            if (await tryPhpLiveSync(false)) {
-                return;
+            if (window.location.protocol.startsWith('http')) {
+                if (await tryPhpLiveSync(false)) {
+                    return;
+                }
+                if (await syncLiveFromGoogleGviz(false)) {
+                    return;
+                }
+            } else {
+                if (await syncLiveFromGoogleGviz(false)) {
+                    return;
+                }
+                if (await tryPhpLiveSync(false)) {
+                    return;
+                }
             }
 
             // Ensure fallback cache is loaded first so UI is never blank if CORS blocks direct file:// XHR
@@ -7298,7 +7368,7 @@
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 12 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt' } } },
+                        x: { grid: { display: false }, ticks: getTimeAxisTicksConfig(timeLabels.length) },
                         y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt' } }, grid: { color: '#f1f5f9' }, grace: '15%' }
                     },
                     onClick: function(event, elements) {
@@ -7740,7 +7810,7 @@
                         }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } } },
+                        x: { grid: { display: false }, ticks: getTimeAxisTicksConfig(labels.length) },
                         y: { beginAtZero: true, position: 'left', title: { display: true, text: 'น้ำหนัก (kg)', font: { family: 'Prompt', size: 12, weight: 'bold' } }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } }, grid: { color: '#f1f5f9' }, grace: '15%' },
                         y1: { beginAtZero: true, position: 'right', title: { display: true, text: '% ของเสียแผ่น', font: { family: 'Prompt', size: 12, weight: 'bold' } }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' }, callback: v => v + '%' }, grid: { drawOnChartArea: false }, grace: '15%' }
                     },
@@ -8559,7 +8629,7 @@
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 12 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt' } } },
+                        x: { grid: { display: false }, ticks: getTimeAxisTicksConfig(timeLabels.length) },
                         y: { beginAtZero: true, ticks: { font: { family: 'Prompt' }, callback: function(value) { return value + '%'; } }, grid: { color: '#f1f5f9' } }
                     },
                     onClick: function(event, elements) {
@@ -9169,7 +9239,7 @@
                         }
                     },
                     scales: {
-                        x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } } },
+                        x: { stacked: true, grid: { display: false }, ticks: getTimeAxisTicksConfig(timeLabels.length) },
                         y: {
                             stacked: true,
                             beginAtZero: true,
@@ -10245,7 +10315,7 @@
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 12 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt' } } },
+                        x: { grid: { display: false }, ticks: getTimeAxisTicksConfig(timeLabels.length) },
                         y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt' } }, grid: { color: '#f1f5f9' }, grace: '15%' }
                     },
                     onClick: function(event, elements) {
@@ -11067,7 +11137,7 @@
                         }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11.5, weight: '500' } } },
+                        x: { grid: { display: false }, ticks: getTimeAxisTicksConfig(timeLabels.length) },
                         y: {
                             beginAtZero: true,
                             suggestedMax: suggestedYMax,
@@ -11289,7 +11359,7 @@
                             }
                         },
                         scales: {
-                            x: { grid: { display: false }, ticks: { font: { family: 'Prompt', size: 11, weight: '500' } } },
+                            x: { grid: { display: false }, ticks: getTimeAxisTicksConfig(timeLabels.length, true) },
                             y: {
                                 beginAtZero: true,
                                 suggestedMax: suggestedMachYMax,
@@ -11679,7 +11749,7 @@
                         tooltip: { backgroundColor: 'rgba(15, 23, 42, 0.9)', titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' }, padding: 12 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Prompt' } } },
+                        x: { grid: { display: false }, ticks: getTimeAxisTicksConfig(timeLabels.length) },
                         y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt' } }, grid: { color: '#f1f5f9' }, grace: '15%' }
                     },
                     onClick: function(event, elements) {
